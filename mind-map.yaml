@@ -1,0 +1,92 @@
+# 思绪思维导图 Web 版（simple-mind-map / wanglin2/mind-map）
+# 对外：http://10.20.5.73:8800/  （端口 8800 在共用 LB IP 上未被占用）
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mind-map
+  namespace: wx
+  labels:
+    app: mind-map
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: mind-map
+  template:
+    metadata:
+      labels:
+        app: mind-map
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+      containers:
+        - name: mind-map
+          image: pcbme-wx.scc.com.cn:2443/library/mind-map:1.0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: TZ
+              value: Asia/Shanghai
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 4
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mind-map-svc
+  namespace: wx
+  labels:
+    app: mind-map
+  annotations:
+    # 与 wx 命名空间其他服务共用 10.20.5.73（MetalLB shared IP 池 me-task-vue-pool）
+    metallb.universe.tf/allow-shared-ip: me-task-vue-shared
+    metallb.universe.tf/loadBalancerIP: 10.20.5.73
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Cluster
+  selector:
+    app: mind-map
+  ports:
+    - name: http
+      port: 8800
+      targetPort: http
+      protocol: TCP

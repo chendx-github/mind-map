@@ -1,0 +1,11 @@
+# 构建只需要 web/、copy.js、patches/、nginx.k8s.conf
+.git
+.gitignore
+dist
+dist_electron
+assets
+simple-mind-map
+node_modules
+**/node_modules
+*.md
+*.yaml

@@ -1,0 +1,26 @@
+diff --git a/web/src/pages/Edit/components/Edit.vue b/web/src/pages/Edit/components/Edit.vue
+index bd65501..030e265 100644
+--- a/web/src/pages/Edit/components/Edit.vue
++++ b/web/src/pages/Edit/components/Edit.vue
+@@ -627,19 +627,8 @@ export default {
+       this.$bus.$emit('importFile', file)
+     },
+ 
+-    // 网页版试用提示
+-    webTip() {
+-      const storageKey = 'webUseTip'
+-      const data = localStorage.getItem(storageKey)
+-      if (data) {
+-        return
+-      }
+-      this.showDownloadTip(
+-        '重要提示',
+-        '网页版仅供试用，请下载客户端获得完整体验~'
+-      )
+-      localStorage.setItem(storageKey, 1)
+-    },
++    // 网页版试用提示（自建部署已移除该提示）
++    webTip() {},
+ 
+     showDownloadTip(title, desc) {
+       const h = this.$createElement
